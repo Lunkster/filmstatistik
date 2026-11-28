@@ -93,7 +93,7 @@ export const tecken = (v, d = 2) => (v === null || v === undefined) ? '–' : (N
 export const enc = encodeURIComponent;
 
 // ---------- strömningstjänster (TMDB watch/providers, data från JustWatch) ----------
-export const VARA_TJANSTER = ['SVT Play', 'Cineasterna', 'Netflix', 'Disney Plus', 'Amazon Prime Video'];
+export const VARA_TJANSTER = ['SVT Play', 'Cineasterna', 'Netflix', 'Disney Plus', 'Amazon Prime Video', 'Viaplay'];
 export const arVar = (namn) => VARA_TJANSTER.some((v) => namn === v || namn.startsWith(`${v} `));
 export const STROMMA = ['flatrate', 'free', 'ads'];
 export const LOGO = 'https://image.tmdb.org/t/p/w45';

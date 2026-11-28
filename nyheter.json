@@ -1,5 +1,11 @@
 [
  {
+  "datum": "2026-11-28",
+  "punkter": [
+   "**Strömma:** Viaplay räknas nu som en av era tjänster – på filmsidan, i Önskelista och i Tips och i filtret Går att strömma (v0.11.1)"
+  ]
+ },
+ {
   "datum": "2026-11-25",
   "punkter": [
    "**Sök:** förstoringsglaset uppe till höger söker i hela appen – filmer och serier (även från önskelistor och tips) med era betyg, personer med antal filmer per roll (tryck på antalet för filmografin) och bolag. Finns inget kan sökningen skickas vidare till TMDB för att lägga till filmen (v0.11.0)"

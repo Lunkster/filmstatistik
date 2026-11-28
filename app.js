@@ -9,7 +9,7 @@ import { renderLaggTill, tagEmotDelning } from './laggtill.js';
 import { renderTips } from './tips.js';
 import { renderSok } from './sok.js';
 
-const VERSION = '0.11.0';
+const VERSION = '0.11.1';
 const app = document.getElementById('app');
 const tipsEl = document.getElementById('tips');
 const ROLLER = [
