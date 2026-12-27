@@ -8,3 +8,4 @@
 - Supabase-kopplingens bekräftelsefråga för borttagningar visas inte för Henrik – undvik `delete`/`drop` via kopplingen; ge Henrik SQL att köra i SQL Editor i stället.
 - Inga personuppgifter, dumpar eller nycklar (utom publishable key) i repot.
 - Format: 24-timmarsklocka, ÅÅÅÅ-MM-DD, `toLocaleString('sv-SE')` – oberoende av webbläsarens språk.
+- Reservläge (`reserv.js`): `?reserv=1` läser från en skrivskyddad kopia om Supabase ligger nere, `?reserv=0` går tillbaka. Reservens adress får **aldrig** stå i repot – appen frågar efter den. Nya databasanrop ska gå via `hamta()` och allt som skriver ska börja med `stoppaSkrivning()`.

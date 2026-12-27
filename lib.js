@@ -1,18 +1,19 @@
 // Gemensamt: Supabase-anrop mot schemat film, inloggning med gemensam kod, formatering.
 // Samma upplägg som THT-appen (Lunkster/tht).
 
-export const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
+import { SUPABASE_URL, sessionsnyckel, hamta, stoppaSkrivning } from './reserv.js';
+export { SUPABASE_URL };
 export const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet är RLS
 // Delat läsarkonto (rollen "film" i app_metadata). Koden är lösenordet. THT:s admin-konto får också läsa.
 const KONTON = ['h.lundqvist+film@gmail.com', 'h.lundqvist+tht@gmail.com'];
-const SESSION_KEY = 'filmstatistik-session';
+const SESSION_KEY = sessionsnyckel('filmstatistik-session');
 const cache = new Map();
 
 // ---------- läsa ----------
 export async function api(path, { fresh = false } = {}) {
   if (!fresh && cache.has(path)) return cache.get(path);
   const s = await session(true);
-  const p = fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+  const p = hamta(`${SUPABASE_URL}/rest/v1/${path}`, {
     headers: { apikey: SUPABASE_KEY, Accept: 'application/json', 'Accept-Profile': 'film', Authorization: `Bearer ${s.access_token}` },
   }).then(async (r) => {
     if (r.status === 401) { logout(); location.hash = '#/'; }
@@ -26,9 +27,11 @@ export async function api(path, { fresh = false } = {}) {
 export const glomCache = () => cache.clear();
 
 // Anropa en funktion i schemat film (POST /rpc/...)
+const LASER = ['sok_personer', 'tjanster'];   // går att anropa i reserven
 export async function rpc(fn, args) {
+  if (!LASER.includes(fn)) stoppaSkrivning();
   const s = await session(true);
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+  const r = await hamta(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: { apikey: SUPABASE_KEY, Accept: 'application/json', 'Content-Type': 'application/json', 'Content-Profile': 'film', Authorization: `Bearer ${s.access_token}` },
     body: JSON.stringify(args),
@@ -58,7 +61,7 @@ function save(s) { try { s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)
 let current = load();
 
 async function auth(grant, body) {
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
+  const r = await hamta(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
     method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   if (!r.ok) return null;

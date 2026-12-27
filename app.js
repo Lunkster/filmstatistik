@@ -1,6 +1,7 @@
 // Filmstatistik – vilka regissörer, skådespelare, genrer, bolag och länder jag gillar.
 // Data: schemat film i Supabase (vyerna v_*, s_person). Se Obsidian: Film och serier - Datamodell.
 import { api, allaRader, rpc, glomCache, login, logout, inloggad, esc, fmt, tecken, enc } from './lib.js';
+import { saknarAdress, loginFel } from './reserv.js';
 import { lasZip } from './zip.js';
 import { renderNyheter } from './nyheter.js';
 import { renderFilm } from './filmsida.js';
@@ -9,7 +10,7 @@ import { renderLaggTill, tagEmotDelning } from './laggtill.js';
 import { renderTips } from './tips.js';
 import { renderSok } from './sok.js';
 
-const VERSION = '0.11.1';
+const VERSION = '0.11.2';
 const app = document.getElementById('app');
 const tipsEl = document.getElementById('tips');
 const ROLLER = [
@@ -354,7 +355,8 @@ function inloggning(fel = '') {
     <button class="prim" type="submit">Logga in</button>${fel ? `<p class="fel">${esc(fel)}</p>` : ''}</form>`;
   document.getElementById('login').onsubmit = async (e) => {
     e.preventDefault();
-    const ok = await login(document.getElementById('kod').value);
+    let ok;
+    try { ok = await login(document.getElementById('kod').value); } catch { return inloggning(loginFel()); }
     if (ok) visa(); else inloggning('Fel kod.');
   };
 }
@@ -480,6 +482,7 @@ const SIDOR = { film: () => renderFilm(app, routeDelar()[1] ?? '', { stjarnor, v
 let visarNr = 0;
 const routeDelar = () => { const d = (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/'); d[0] = d[0] || ''; return d; };
 async function visa() {
+  if (saknarAdress) return;   // reserv.js frågar efter adressen
   const route = routeDelar()[0];
   if (route === 'logga-ut') { logout(); history.replaceState(null, '', '#/'); }
   if (!inloggad()) return inloggning();
